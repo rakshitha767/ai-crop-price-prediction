@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Crop Price Prediction</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        label { display: block; margin-top: 10px; }
+        select, input { padding: 5px; margin-top: 5px; width: 200px; }
+        button { margin-top: 15px; padding: 10px 15px; }
+        #result { margin-top: 20px; }
+        ul { list-style: none; padding-left: 0; }
+        li { margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <h1 id="title">AI Crop Price Prediction</h1>
+
+    <label for="language" id="language_label">Select Language:</label>
+    <select id="language" onchange="updateLabels()">
+        <option value="en">English</option>
+        <option value="kn">Kannada</option>
+        <option value="ta">Tamil</option>
+    </select>
+
+    <label id="district_label">District:</label>
+    <select id="district"></select>
+
+    <label id="commodity_label">Commodity:</label>
+    <select id="commodity"></select>
+
+    <label id="variety_label">Variety:</label>
+    <select id="variety"></select>
+
+    <label id="date_label">Date:</label>
+    <input type="date" id="date">
+
+    <button onclick="predictPrice()" id="predict_button">Predict</button>
+
+    <h2 id="predicted_price_title">Predicted Price:</h2>
+    <div id="predicted_price"></div>
+
+    <h2>All Districts Prediction:</h2>
+    <ul id="all_districts_prices"></ul>
+
+    <h2 id="historical_prices_title">Historical Prices:</h2>
+    <canvas id="historicalChart" width="600" height="400"></canvas>
+
+    <script>
+        let translations = {};
+        let districts = [];
+        let commodities = [];
+        let varieties = [];
+        let chartInstance = null;
+
+        async function loadTranslations() {
+            const res = await fetch("/translations");
+            translations = await res.json();
+        }
+
+        async function loadData() {
+            const res = await fetch("/data_info");
+            const info = await res.json();
+            districts = info.districts;
+            commodities = info.commodities;
+            varieties = info.varieties;
+
+            const districtSelect = document.getElementById("district");
+            districts.forEach(d => districtSelect.add(new Option(d, d)));
+
+            const commoditySelect = document.getElementById("commodity");
+            commodities.forEach(c => commoditySelect.add(new Option(c, c)));
+
+            const varietySelect = document.getElementById("variety");
+            varieties.forEach(v => varietySelect.add(new Option(v, v)));
+        }
+
+        function updateLabels() {
+            const lang = document.getElementById("language").value;
+            document.getElementById("title").innerText = translations[lang].title;
+            document.getElementById("district_label").innerText = translations[lang].district;
+            document.getElementById("commodity_label").innerText = translations[lang].commodity;
+            document.getElementById("variety_label").innerText = translations[lang].variety;
+            document.getElementById("date_label").innerText = translations[lang].date;
+            document.getElementById("predict_button").innerText = translations[lang].predict;
+            document.getElementById("predicted_price_title").innerText = translations[lang].predicted_price;
+            document.getElementById("historical_prices_title").innerText = translations[lang].historical_prices;
+        }
+
+        async function predictPrice() {
+            const district = document.getElementById("district").value;
+            const commodity = document.getElementById("commodity").value;
+            const variety = document.getElementById("variety").value;
+            const date = document.getElementById("date").value;
+
+            const res = await fetch("/predict", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ district, commodity, variety, date })
+            });
+
+            const data = await res.json();
+
+            if (data.error) {
+                document.getElementById("predicted_price").innerText = data.error;
+                document.getElementById("all_districts_prices").innerHTML = '';
+                if (chartInstance) chartInstance.destroy();
+                return;
+            }
+
+            document.getElementById("predicted_price").innerText = data.predicted_price_selected_district.toFixed(2);
+
+            // All districts
+            const ul = document.getElementById("all_districts_prices");
+            ul.innerHTML = '';
+            for (let [d, p] of Object.entries(data.predicted_price_all_districts)) {
+                const li = document.createElement("li");
+                li.innerText = `${d}: ${p.toFixed(2)}`;
+                ul.appendChild(li);
+            }
+
+            // Historical prices chart
+            if (data.historical_prices && data.historical_prices.length > 0) {
+                const ctx = document.getElementById("historicalChart").getContext('2d');
+                const labels = data.historical_prices.map(h => h.date);
+                const prices = data.historical_prices.map(h => h.price);
+
+                if (chartInstance) chartInstance.destroy();
+                chartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: { labels, datasets: [{ label: 'Price', data: prices, borderColor: 'blue', fill: false }] },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            } else {
+                if (chartInstance) chartInstance.destroy();
+                const ctx = document.getElementById("historicalChart").getContext('2d');
+                ctx.clearRect(0, 0, 600, 400);
+            }
+        }
+
+        loadTranslations().then(() => { loadData().then(updateLabels); });
+    </script>
+</body>
+</html>

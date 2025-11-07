@@ -1,0 +1,35 @@
+{
+    "en": {
+        "title": "AI Crop Price Prediction",
+        "district": "District",
+        "commodity": "Commodity",
+        "variety": "Variety",
+        "date": "Date",
+        "predict": "Predict",
+        "historical_prices": "Historical Prices",
+        "predicted_price": "Predicted Price",
+        "select_language": "Select Language"
+    },
+    "kn": {
+        "title": "ಎಐ ಬೆಳೆ ಬೆಲೆ ಭವಿಷ್ಯವಾಣಿ",
+        "district": "ಜಿಲ್ಲೆ",
+        "commodity": "ಬೆಳೆ",
+        "variety": "ವೈವಿಧ್ಯ",
+        "date": "ದಿನಾಂಕ",
+        "predict": "ಭವಿಷ್ಯವಾಣಿ ಮಾಡಿ",
+        "historical_prices": "ಇತಿಹಾಸದ ಬೆಲೆಗಳು",
+        "predicted_price": "ಭವಿಷ್ಯವಾಣಿ ಬೆಲೆ",
+        "select_language": "ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ"
+    },
+    "ta": {
+        "title": "ஏ.ஐ. பயிர் விலை முன்னறிவிப்பு",
+        "district": "மாவட்டம்",
+        "commodity": "பயிர்",
+        "variety": "விதம்",
+        "date": "தேதி",
+        "predict": "முன்னறிவிப்பு",
+        "historical_prices": "வரலாற்று விலைகள்",
+        "predicted_price": "முன்னறிவிப்பு விலை",
+        "select_language": "மொழியைத் தேர்ந்தெடுக்கவும்"
+    }
+}
